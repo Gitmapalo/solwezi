@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solwezi Central Ward</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #1a3a1f;
+    --green-mid: #2d6a35;
+    --green-bright: #4a9e56;
+    --green-light: #a8d5ae;
+    --green-pale: #e8f5ea;
+    --sand: #f5f0e8;
+    --sand-dark: #e8e0d0;
+    --text: #1a1a18;
+    --text-mid: #4a4a44;
+    --text-light: #888880;
+    --white: #ffffff;
+    --copper: #c47a35;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--white); overflow-x: hidden; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 4rem; gap: 1rem;
+    background: transparent;
+    backdrop-filter: blur(8px);
+    border-bottom: none;
+    transition: background 0.25s, padding 0.25s, border-bottom 0.25s;
+  }
+  nav.scrolled { padding: 0.75rem 4rem; background: rgba(255,255,255,0.98); border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--white);
+    font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700;
+  }
+  .nav-dot { width: 8px; height: 8px; background: var(--green-bright); border-radius: 50%; flex-shrink: 0; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+  .nav-links a {
+    text-decoration: none; color: var(--white);
+    font-size: 0.88rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: color 0.18s; position: relative; padding: 6px 4px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0; right: 0; height: 1.5px;
+    background: var(--green-bright); transform: scaleX(0); transition: transform 0.2s; transform-origin: left;
+  }
+  .nav-links a:hover { color: var(--green-light); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  nav.scrolled .nav-brand { color: var(--green-dark); }
+  nav.scrolled .nav-links a { color: var(--text-mid); }
+  nav.scrolled .nav-links a:hover { color: var(--green-mid); }
+  .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+  .nav-cta { background: var(--green-bright); color: var(--white); padding: 0.55rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; box-shadow: 0 6px 18px rgba(74,158,86,0.12); transition: transform 0.12s; }
+  .nav-cta:hover { transform: translateY(-2px); }
+
+  /* hamburger */
+  .hamburger {
+    display: none; flex-direction: column; justify-content: center; gap: 5px;
+    width: 40px; height: 40px; background: rgba(0,0,0,0.04); border: none; cursor: pointer; padding: 6px; border-radius:6px;
+  }
+  .hamburger span {
+    display: block; width: 100%; height: 2px;
+    background: var(--white); border-radius: 2px;
+    transition: transform 0.3s, opacity 0.3s; transform-origin: center;
+  }
+  nav.scrolled .hamburger span { background: var(--green-mid); }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* mobile drawer */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 150;
+    background: var(--green-dark);
+    flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem;
+    opacity: 0; transform: translateX(100%);
+    transition: opacity 0.35s, transform 0.35s;
+  }
+  .mobile-menu.open { opacity: 1; transform: translateX(0); }
+  .mobile-menu a {
+    color: var(--white); text-decoration: none;
+    font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--green-light); }
+  .mobile-close {
+    position: absolute; top: 1.4rem; right: 1.5rem;
+    background: none; border: none; color: rgba(255,255,255,0.55);
+    font-size: 2.2rem; cursor: pointer; line-height: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('solw.webp');
+    background-size: cover; background-position: center;
+    transform: scale(1.06); transition: transform 9s ease;
+  }
+  .hero-bg.loaded { transform: scale(1); }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(10,28,12,0.5) 0%, rgba(10,28,12,0.75) 65%, rgba(10,28,12,0.92) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 9rem 1.5rem 6rem; max-width: 800px;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(74,158,86,0.2); border: 1px solid rgba(74,158,86,0.35);
+    color: var(--green-light); font-size: 0.72rem;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px; margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 5.8rem); font-weight: 700;
+    color: var(--white); line-height: 1.05; margin-bottom: 1.5rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--green-light); }
+  .hero-desc {
+    color: rgba(255,255,255,0.62); font-size: 1.05rem; line-height: 1.75;
+    max-width: 520px; margin: 0 auto 2.8rem; font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: var(--green-bright); color: var(--white);
+    padding: 0.9rem 2.2rem; border-radius: 4px; text-decoration: none;
+    font-weight: 500; font-size: 0.875rem; letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.15s; display: inline-block;
+  }
+  .btn-primary:hover { background: #3d8a48; transform: translateY(-2px); }
+  .btn-outline {
+    border: 1px solid rgba(255,255,255,0.35); color: rgba(255,255,255,0.9);
+    padding: 0.9rem 2.2rem; border-radius: 4px; text-decoration: none;
+    font-weight: 400; font-size: 0.875rem;
+    transition: border-color 0.2s, background 0.2s; display: inline-block;
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.07); }
+
+  .hero-stats-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+    display: flex; border-top: 1px solid rgba(255,255,255,0.1);
+    background: rgba(10,28,12,0.55); backdrop-filter: blur(10px);
+  }
+  .stat-item { flex: 1; padding: 1.5rem 2rem; border-right: 1px solid rgba(255,255,255,0.1); text-align: center; }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; color: var(--white); line-height: 1; }
+  .stat-label { font-size: 0.68rem; color: rgba(255,255,255,0.42); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 5px; }
+
+  /* ── SHARED ── */
+  section { padding: 6rem 4rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green-mid); font-weight: 600; margin-bottom: 0.8rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.6rem); color: var(--text); line-height: 1.2; margin-bottom: 1rem; }
+  .section-sub { color: var(--text-light); font-size: 1rem; line-height: 1.7; max-width: 520px; font-weight: 300; }
+
+  .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ABOUT ── */
+  .about-section { background: var(--sand); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-top: 4rem; }
+  .about-text p { color: var(--text-mid); font-size: 1rem; line-height: 1.8; margin-bottom: 1.2rem; font-weight: 300; }
+  .about-image-block { position: relative; }
+  .about-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; display: block; }
+  .about-badge {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    background: var(--copper); color: var(--white);
+    padding: 1.2rem 1.5rem; border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(196,122,53,0.28);
+  }
+  .about-badge .num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+  .about-badge .lbl { font-size: 0.72rem; opacity: 0.8; margin-top: 4px; }
+
+  .values-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px; background: var(--sand-dark);
+    border: 1.5px solid var(--sand-dark); border-radius: 8px; overflow: hidden; margin-top: 5rem;
+  }
+  .value-item { background: var(--white); padding: 2.5rem 2rem; transition: background 0.2s; }
+  .value-item:hover { background: var(--green-pale); }
+  .value-icon-wrap { width: 40px; height: 40px; background: var(--green-pale); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2rem; }
+  .value-icon-wrap svg { width: 20px; height: 20px; stroke: var(--green-mid); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .value-item h4 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .value-item p { font-size: 0.875rem; color: var(--text-light); line-height: 1.65; font-weight: 300; }
+
+  /* ── INITIATIVES ── */
+  .initiatives-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem; }
+  .initiatives-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .initiative-card { border: 1px solid var(--sand-dark); border-radius: 8px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; background: var(--white); }
+  .initiative-card:hover { transform: translateY(-5px); box-shadow: 0 14px 36px rgba(0,0,0,0.09); }
+  .card-img { height: 210px; overflow: hidden; position: relative; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+  .initiative-card:hover .card-img img { transform: scale(1.05); }
+  .card-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,28,12,0.42) 0%, transparent 60%); }
+  .card-tag {
+    position: absolute; top: 1rem; left: 1rem;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.9); font-size: 0.68rem; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 100px;
+    backdrop-filter: blur(4px);
+  }
+  .card-body { padding: 1.5rem; }
+  .card-body h5 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .card-body p { font-size: 0.875rem; color: var(--text-light); line-height: 1.6; margin-bottom: 1.2rem; font-weight: 300; }
+  .card-link { color: var(--green-mid); font-size: 0.78rem; font-weight: 600; text-decoration: none; letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; transition: gap 0.15s; }
+  .card-link:hover { gap: 10px; }
+
+  /* ── FAQ ── */
+  .faq-section { background: var(--sand); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 5rem; margin-top: 4rem; }
+  .faq-sticky { position: sticky; top: 7rem; align-self: start; }
+  .faq-note { margin-top: 2rem; padding: 1.2rem; background: var(--green-dark); border-radius: 8px; color: rgba(255,255,255,0.65); font-size: 0.85rem; line-height: 1.65; font-weight: 300; }
+  .faq-note strong { color: var(--green-light); font-weight: 500; }
+  .faq-list { display: flex; flex-direction: column; }
+  .faq-item { border-bottom: 1px solid var(--sand-dark); padding: 1.5rem 0; }
+  .faq-q { display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 1rem; }
+  .faq-q span { font-size: 0.95rem; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .faq-toggle { width: 26px; height: 26px; flex-shrink: 0; background: var(--green-pale); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--green-mid); font-weight: 400; transition: transform 0.25s, background 0.2s; line-height: 1; }
+  .faq-item.open .faq-toggle { transform: rotate(45deg); background: var(--green-bright); color: white; }
+  .faq-a { display: none; padding-top: 1rem; font-size: 0.9rem; color: var(--text-light); line-height: 1.75; font-weight: 300; }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ── CONTACT ── */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; margin-top: 4rem; align-items: start; }
+  .contact-info-list { display: flex; flex-direction: column; gap: 2rem; margin-top: 1.5rem; }
+  .contact-info-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .ci-icon { width: 38px; height: 38px; flex-shrink: 0; background: var(--green-pale); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .ci-icon svg { width: 16px; height: 16px; stroke: var(--green-mid); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ci-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-light); font-weight: 600; margin-bottom: 4px; }
+  .ci-value { font-size: 0.9rem; color: var(--text-mid); line-height: 1.6; }
+  .contact-form-wrap { background: var(--sand); border-radius: 8px; padding: 2.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+  .form-group label { font-size: 0.78rem; font-weight: 500; color: var(--text-mid); }
+  .form-group input, .form-group select, .form-group textarea { padding: 0.75rem 1rem; border: 1px solid var(--sand-dark); border-radius: 4px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); background: var(--white); outline: none; transition: border-color 0.2s; width: 100%; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green-bright); }
+  .form-group textarea { resize: vertical; min-height: 120px; }
+  .btn-send { background: var(--green-dark); color: var(--white); padding: 0.9rem 2rem; border: none; border-radius: 4px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.06em; cursor: pointer; transition: background 0.2s, transform 0.15s; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; }
+  .btn-send:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+  /* ── FOOTER ── */
+  footer { background: var(--green-dark); padding: 3rem 4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-brand { font-family: 'Playfair Display', serif; color: var(--white); font-size: 1.1rem; }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { color: rgba(255,255,255,0.38); font-size: 0.75rem; text-decoration: none; text-transform: uppercase; letter-spacing: 0.06em; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--green-light); }
+  .footer-meta { font-size: 0.78rem; color: rgba(255,255,255,0.32); line-height: 1.65; text-align: right; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.75rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu { display: flex; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .faq-grid, .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .values-grid { grid-template-columns: 1fr; }
+    .initiatives-grid { grid-template-columns: 1fr; }
+    .about-badge { right: 0.5rem; bottom: -1rem; }
+    .hero-stats-bar { display: grid; grid-template-columns: 1fr 1fr; }
+    .stat-item:last-child { grid-column: 1 / -1; border-right: none; border-top: 1px solid rgba(255,255,255,0.1); }
+    .faq-sticky { position: static; }
+    .initiatives-header { flex-direction: column; align-items: flex-start; }
+    footer { padding: 2rem 1.5rem; flex-direction: column; align-items: flex-start; }
+    .footer-meta { text-align: left; }
+    .footer-links { flex-wrap: wrap; gap: 1rem; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#home" class="nav-brand">
+    <span class="nav-dot"></span>
+    Solwezi Central Ward
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#initiatives">Initiatives</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#contact" class="nav-cta">Get Involved</a>
+    <button class="hamburger" id="hamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE DRAWER -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose" aria-label="Close menu">&times;</button>
+  <a href="#about"       onclick="closeMenu()">About</a>
+  <a href="#initiatives" onclick="closeMenu()">Initiatives</a>
+  <a href="#faq"         onclick="closeMenu()">FAQ</a>
+  <a href="#contact"     onclick="closeMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content fade-up">
+    <div class="hero-tag">
+      <span style="width:6px;height:6px;background:var(--green-bright);border-radius:50%;display:inline-block;flex-shrink:0;"></span>
+      North-Western Province, Zambia
+    </div>
+    <h1>Solwezi <em>Central</em> Ward</h1>
+    <p class="hero-desc">Building a stronger, more prosperous community in the copper mining heart of Zambia. Together we grow.</p>
+    <div class="hero-btns">
+      <a href="#about" class="btn-primary">Discover Our Ward</a>
+      <a href="#contact" class="btn-outline">Get Involved</a>
+    </div>
+  </div>
+  <div class="hero-stats-bar">
+    <div class="stat-item"><div class="stat-num">1980s</div><div class="stat-label">Established</div></div>
+    <div class="stat-item"><div class="stat-num">5K+</div><div class="stat-label">Residents</div></div>
+    <div class="stat-item"><div class="stat-num">NWP</div><div class="stat-label">Province</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about-section">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Our Story</div>
+      <h2 class="section-title">Rooted in community,<br>growing together</h2>
+      <p class="section-sub">A ward defined by its resilience, diversity, and deep connection to the land and people of North-Western Province.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-text fade-up">
+        <p>Solwezi Central Ward is a vibrant community at the heart of Solwezi, the capital of North-Western Province — Zambia's fastest-growing economic hub, driven by copper mining and commerce.</p>
+        <p>Established in the 1980s, our ward has grown into a thriving neighbourhood characterised by its entrepreneurial spirit, educational focus, and commitment to sustainable development.</p>
+        <p>Today, the ward stands as a model for community-led development — from clean-up campaigns to youth empowerment initiatives — we lead by example.</p>
+      </div>
+      <div class="about-image-block fade-up">
+        <img src="about.jpg" alt="Solwezi town" class="about-img">
+        <div class="about-badge">
+          <div class="num">40+</div>
+          <div class="lbl">Years of community</div>
+        </div>
+      </div>
+    </div>
+    <div class="values-grid fade-up" style="margin-top:5rem;">
+      <div class="value-item">
+        <div class="value-icon-wrap">
+          <svg viewBox="0 0 24 24"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+        </div>
+        <h4>Healthy Living</h4>
+        <p>Promoting wellness through clean environments, healthcare access, and community fitness initiatives for all residents.</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon-wrap">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h4>Community Engagement</h4>
+        <p>Building strong relationships through inclusive events, collaborative projects, and open dialogue that unites neighbours.</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon-wrap">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h4>Sustainability</h4>
+        <p>Protecting our environment through green initiatives, waste management programmes, and responsible development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INITIATIVES -->
+<section id="initiatives">
+  <div class="container">
+    <div class="initiatives-header fade-up">
+      <div>
+        <div class="section-label">What We Do</div>
+        <h2 class="section-title">Community initiatives<br>that make a difference</h2>
+      </div>
+      <p class="section-sub" style="max-width:300px;">Practical, hands-on programmes that improve life in Solwezi Central every day.</p>
+    </div>
+    <div class="initiatives-grid">
+      <div class="initiative-card fade-up">
+        <div class="card-img">
+          <img src="images/rda.png" alt="Cleanup Campaign">
+          <div class="card-img-overlay"></div>
+          <div class="card-tag">Monthly</div>
+        </div>
+        <div class="card-body">
+          <h5>Cleanup Campaigns</h5>
+          <p>Regular community cleanup events to maintain clean streets, parks, and public spaces. Join our drives every first Saturday.</p>
+          <a href="#contact" class="card-link">Get involved →</a>
+        </div>
+      </div>
+      <div class="initiative-card fade-up" style="transition-delay:0.1s;">
+        <div class="card-img">
+          <img src="images/cabbage.jpg" alt="Community Garden">
+          <div class="card-img-overlay"></div>
+          <div class="card-tag">Ongoing</div>
+        </div>
+        <div class="card-body">
+          <h5>Community Gardens</h5>
+          <p>Shared growing spaces that promote food security, environmental awareness, and bring neighbours together around the harvest.</p>
+          <a href="#contact" class="card-link">Learn more →</a>
+        </div>
+      </div>
+      <div class="initiative-card fade-up" style="transition-delay:0.2s;">
+        <div class="card-img">
+          <img src="images/school.jpg" alt="Education Support">
+          <div class="card-img-overlay"></div>
+          <div class="card-tag">Youth</div>
+        </div>
+        <div class="card-body">
+          <h5>Education Support</h5>
+          <p>Tutoring programmes, library development, and scholarship opportunities empowering the next generation of Solwezi's leaders.</p>
+          <a href="#contact" class="card-link">Volunteer →</a>
+        </div>
+      </div>
+      <div class="initiative-card fade-up" style="transition-delay:0.3s;">
+        <div class="card-img">
+          <img src="images/shoprite.jpg" alt="Support Local Business">
+          <div class="card-img-overlay"></div>
+          <div class="card-tag">Commerce</div>
+        </div>
+        <div class="card-body">
+          <h5>Support Local Business</h5>
+          <p>Strengthening our local economy by promoting small businesses, connecting entrepreneurs, and creating networking opportunities.</p>
+          <a href="#contact" class="card-link">Connect →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq-section">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Common Questions</div>
+      <h2 class="section-title">Everything you need to know</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-sticky fade-up">
+        <p class="section-sub">Can't find the answer? Reach out directly and we'll get back to you quickly.</p>
+        <div class="faq-note">
+          <strong>Community meetings</strong> are held every first Saturday of the month at 10:00 AM. All residents are welcome.
+        </div>
+      </div>
+      <div class="faq-list fade-up">
+        <div class="faq-item open">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>How can I get involved in community activities?</span><div class="faq-toggle">+</div></div>
+          <div class="faq-a">Attend our monthly community meetings, join our cleanup campaigns, volunteer for educational programmes, or participate in our community garden project. Contact us through this website or visit our community centre for more information.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>When are community meetings held?</span><div class="faq-toggle">+</div></div>
+          <div class="faq-a">Every first Saturday of the month at 10:00 AM at the Solwezi Central Community Centre. We discuss ongoing projects, plan future initiatives, and address community concerns. All residents welcome.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>How do I report a community issue?</span><div class="faq-toggle">+</div></div>
+          <div class="faq-a">Call our community hotline, send an email through our contact form, or speak directly with ward councillors during meetings. We also have a suggestion box at the community centre for anonymous feedback.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>What services does the community centre offer?</span><div class="faq-toggle">+</div></div>
+          <div class="faq-a">Meeting spaces, computer access, educational workshops, health awareness programmes, youth activities, and event hosting. Open Monday–Saturday, 8:00 AM–6:00 PM.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>How do I start a new community initiative?</span><div class="faq-toggle">+</div></div>
+          <div class="faq-a">Present your idea at a community meeting, gather support from residents, and work with the ward committee to develop an implementation plan. We welcome innovative ideas that benefit the entire community.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Get In Touch</div>
+      <h2 class="section-title">We'd love to hear from you</h2>
+      <p class="section-sub">Whether you have a question, idea, or want to get involved — we're here for you.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="fade-up">
+        <div class="contact-info-list">
+          <div class="contact-info-item">
+            <div class="ci-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><div class="ci-label">Address</div><div class="ci-value">Solwezi Central Ward Office<br>Solwezi, North-Western Province, Zambia</div></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/></svg></div>
+            <div><div class="ci-label">Phone</div><div class="ci-value">+260 977 877 065<br>+260 969 313 965</div></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div class="ci-label">Email</div><div class="ci-value">kalumbastanslous@gmail.com</div></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div>
+            <div><div class="ci-label">Office Hours</div><div class="ci-value">Mon – Fri: 8:00 AM – 5:00 PM<br>Sat: 9:00 AM – 1:00 PM</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form-wrap fade-up">
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" placeholder="Your name"></div>
+          <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com"></div>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select>
+            <option value="">Select a subject...</option>
+            <option>General Inquiry</option>
+            <option>Volunteer Opportunity</option>
+            <option>Report an Issue</option>
+            <option>Suggestion</option>
+            <option>Event Information</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Tell us how we can help..."></textarea></div>
+        <button class="btn-send" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Send Message
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+    
+
+<script>
+  /* hero bg ken-burns zoom */
+  window.addEventListener('load', () => document.getElementById('heroBg').classList.add('loaded'));
+
+  /* navbar state (transparent -> scrolled) */
+  const navbar = document.getElementById('navbar');
+  function updateNavbarState() { navbar.classList.toggle('scrolled', window.scrollY > 60); }
+  window.addEventListener('scroll', updateNavbarState);
+  window.addEventListener('load', updateNavbarState);
+
+  /* hamburger menu with aria and close behaviours */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.setAttribute('aria-expanded', 'false');
+  mobileMenu.setAttribute('aria-hidden', 'true');
+
+  function openMenu() {
+    hamburger.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    hamburger.setAttribute('aria-label', 'Close menu');
+    mobileMenu.classList.add('open');
+    mobileMenu.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    hamburger.setAttribute('aria-label', 'Open menu');
+    mobileMenu.classList.remove('open');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', () => mobileMenu.classList.contains('open') ? closeMenu() : openMenu());
+  document.getElementById('mobileClose').addEventListener('click', closeMenu);
+  document.querySelectorAll('.mobile-menu a').forEach(a => a.addEventListener('click', closeMenu));
+  // allow Escape to close
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu(); });
+
+  /* FAQ */
+  function toggleFaq(el) {
+    const item = el.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  /* scroll reveal */
+  const observer = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.1 }
+  );
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
